@@ -58,7 +58,7 @@ class InformativeSample(IStrategy):
         'stoploss_on_exchange': False
     }
 
-    def informative_pairs(self):                                                                                  ### (1)
+    def informative_pairs(self):                                                    ### (1)
         """
         Define additional, informative pair/interval combinations to be cached from the exchange.
         These pair/interval combinations are non-tradeable, unless they are part
@@ -69,7 +69,7 @@ class InformativeSample(IStrategy):
                             ("BTC/USDT", "15m"),
                             ]
         """
-        return [(f"{self.config['stake_currency']}/USDT", self.ticker_interval)]                                  ### (2)
+        return [(f"{self.config['stake_currency']}/USDT", self.ticker_interval)]    ### (2)
 
     def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
         """
@@ -80,12 +80,12 @@ class InformativeSample(IStrategy):
         or your hyperopt configuration, otherwise you will waste your memory and CPU usage.
         """
 
-        dataframe['ema20'] = ta.EMA(dataframe, timeperiod=20)                                                     ### (3)
+        dataframe['ema20'] = ta.EMA(dataframe, timeperiod=20)                       ### (3)
         dataframe['ema50'] = ta.EMA(dataframe, timeperiod=50)
         dataframe['ema100'] = ta.EMA(dataframe, timeperiod=100)
         if self.dp:
             # Get ohlcv data for informative pair.
-            data = self.dp.get_pair_dataframe(pair=f"{self.stake_currency}/USDT",                                 ### (4)
+            data = self.dp.get_pair_dataframe(pair=f"{self.stake_currency}/USDT",   ### (4)
                                               timeframe=self.ticker_interval)
             # Combine the 2 dataframes using 'close'.
             # This will result in a column named 'closeETH' or 'closeBTC' - depending on stake_currency.
@@ -93,7 +93,7 @@ class InformativeSample(IStrategy):
                                         suffixes=("", self.config['stake_currency']))
 
             # Calculate SMA20 on 'close' data for stake_currency/USDT. Resulting column is named as 'smaETH20' (if stake_currency is ETH)
-            dataframe[f"sma{self.config['stake_currency']}20"] =                                                  ### (6)
+            dataframe[f"sma{self.config['stake_currency']}20"] =                    ### (6)
                 dataframe[f'close{self.stake_currency}'].rolling(20).mean()
 
         return dataframe
@@ -108,7 +108,7 @@ class InformativeSample(IStrategy):
             (
                 (dataframe['ema20'] > dataframe['ema50']) &
                 # stake/USDT above sma(stake/USDT, 20)
-                (dataframe[f'close{self.stake_currency}'] > dataframe[f'sma{self.stake_currency}20'])             ### (7)
+                (dataframe[f'close{self.stake_currency}'] > dataframe[f'sma{self.stake_currency}20'])  ### (7)
             ),
             'buy'] = 1
 
@@ -124,7 +124,7 @@ class InformativeSample(IStrategy):
             (
                 (dataframe['ema20'] < dataframe['ema50']) &
                 # stake/USDT below sma(stake/USDT, 20)
-                (dataframe[f'close{self.stake_currency}'] < dataframe[f'sma{self.stake_currency}20'])             ### (8)
+                (dataframe[f'close{self.stake_currency}'] < dataframe[f'sma{self.stake_currency}20'])  ### (8)
             ),
             'sell'] = 1
         return dataframe
